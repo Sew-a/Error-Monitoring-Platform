@@ -5,7 +5,7 @@ a starting estimate. Each phase ends with something demoable: the **done-when** 
 
 Tick boxes as work lands. Full design: [PROJECT_PLAN.md](PROJECT_PLAN.md).
 
-**Current phase:** 0, setup (docs written; nothing from the plan is built yet).
+**Current phase:** 0 → 1. Monorepo move done (2026-11-27); open decisions #3 and #4 still block parts of phase 1.
 
 ---
 
@@ -16,13 +16,13 @@ logger / notFound / error middleware, no database). It becomes Crashlens.
 
 - [x] Project plan and roadmap written (`docs/`)
 - [ ] Decide the open questions below that block Phase 1
-- [ ] Move to the monorepo layout (decided: now, pnpm + Turborepo, folders created per phase)
+- [x] Move to the monorepo layout (pnpm + Turborepo; `apps/api` + `apps/dashboard`, samples deleted)
 
 ## Phase 1: Foundation (weeks 1–2)
 
 Monorepo, Docker Compose, Prisma schema. Auth, orgs, roles, projects, API keys.
 
-- [ ] pnpm workspaces + Turborepo, shared `tsconfig`
+- [x] pnpm workspaces + Turborepo, shared `tsconfig` (done with the phase 0 move)
 - [ ] `docker-compose.yml`: Postgres, Redis, MinIO, Mailpit
 - [ ] `packages/db`: Prisma schema for the ten core tables, first migration, seed data
 - [ ] `packages/shared`: first zod schemas (user, org, project)
@@ -93,7 +93,7 @@ Record the answer and the reason here when each one is made.
 | # | Question | Notes | Decision |
 | --- | --- | --- | --- |
 | 1 | Restructure into the monorepo now, or start flat and split later? | Plan says pnpm + Turborepo. pnpm is not installed on this machine yet. | **Now, with pnpm + Turborepo** (2026-11-27). New work lands in its final place from phase 1. Folders are created only when their phase starts (phase 1: `apps/api`, `apps/dashboard`, `packages/shared`, `packages/db`); `packages/ui` is deferred until a second app needs shared components. |
-| 2 | Keep running TypeScript directly with Node 24 type stripping, or add a build step (tsx / tsup)? | Current repo has no server build step. | |
+| 2 | Keep running TypeScript directly with Node 24 type stripping, or add a build step (tsx / tsup)? | Current repo has no server build step. | **Keep running `.ts` directly** (2026-11-27). Simpler for the apps; only `sdk-browser` gets a tsup build because it is published to npm. |
 | 3 | Sessions or JWT for dashboard auth? | Sessions (cookie + Redis store) are simpler and safer for a first-party dashboard. | |
 | 4 | Prisma as the ORM? | The plan says yes; the current CLAUDE.md says ask before choosing. | |
 | 5 | What happens to the sample `posts` route and `public/` pages? | Likely delete once the api app exists. | **Delete during the move** (2026-11-27). Not part of Crashlens; `GET /api/health` becomes the first real endpoint. |

@@ -1,0 +1,7 @@
+# Every folder that is its own package. New folders are added as their phase starts
+# (packages/* in phase 1, demo-app in phase 2).
+packages:
+  - "apps/*"
+  - "packages/*"
+allowBuilds:
+  esbuild: true
