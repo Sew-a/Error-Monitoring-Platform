@@ -1,0 +1,101 @@
+# Crashlens: roadmap
+
+A usable error tracker by week 7, SaaS-ready by week 11. Week counts assume part-time work and are
+a starting estimate. Each phase ends with something demoable: the **done-when** gate.
+
+Tick boxes as work lands. Full design: [PROJECT_PLAN.md](PROJECT_PLAN.md).
+
+**Current phase:** 0, setup (docs written; nothing from the plan is built yet).
+
+---
+
+## Phase 0: Starting point (where the repo is today)
+
+The folder holds a small Express 5 + React 19 + Vite app (flat npm layout, a sample `posts` route,
+logger / notFound / error middleware, no database). It becomes Crashlens.
+
+- [x] Project plan and roadmap written (`docs/`)
+- [ ] Decide the open questions below that block Phase 1
+- [ ] Move to the monorepo layout (decided: now, pnpm + Turborepo, folders created per phase)
+
+## Phase 1: Foundation (weeks 1–2)
+
+Monorepo, Docker Compose, Prisma schema. Auth, orgs, roles, projects, API keys.
+
+- [ ] pnpm workspaces + Turborepo, shared `tsconfig`
+- [ ] `docker-compose.yml`: Postgres, Redis, MinIO, Mailpit
+- [ ] `packages/db`: Prisma schema for the ten core tables, first migration, seed data
+- [ ] `packages/shared`: first zod schemas (user, org, project)
+- [ ] `apps/api`: sign up / log in / log out, current-user endpoint
+- [ ] Organizations + memberships with roles (owner, admin, member), RBAC middleware
+- [ ] Projects with a generated `public_key` (API key)
+- [ ] `apps/dashboard`: login page, org + project creation, show the key
+
+**Done when:** I can log in, create a project, and get a key.
+
+## Phase 2: Capture + ingest (weeks 3–4)
+
+SDK catches errors; ingest, queue and worker. Demo app sends real crashes.
+
+- [ ] `packages/sdk-browser`: `init({ key, release })`, `window.onerror`, `unhandledrejection`
+- [ ] Breadcrumbs (clicks, fetch/XHR, console) and browser context
+- [ ] Batching + sending (fetch, `navigator.sendBeacon` on page unload)
+- [ ] `packages/shared`: event schema shared by SDK, ingest and worker
+- [ ] `apps/ingest`: validate key, check quota, push to Redis Stream, return `202`
+- [ ] Rate limiting per project key
+- [ ] `apps/worker`: consume the queue, store raw events in Postgres
+- [ ] `demo-app/`: a deliberately buggy React app wired to the SDK
+
+**Done when:** a demo crash lands in the database.
+
+## Phase 3: Issues dashboard (weeks 5–7) ⭐ first usable product
+
+Fingerprinting, issue list and detail page. Source map upload, readable stack traces.
+
+- [ ] Fingerprint from top frames + error type; upsert `issues`, bump counts / `last_seen`
+- [ ] Idempotent processing and retries in the worker
+- [ ] Releases + source map upload endpoint (stored in MinIO)
+- [ ] Symbolication: minified frames → original file, line, function
+- [ ] API: paginated, filterable issue list; issue detail with recent events
+- [ ] Dashboard: issue list (URL state, virtualized), issue detail, stack trace code view
+- [ ] Resolve / ignore / assign issue status
+- [ ] Event volume chart per issue (Recharts)
+
+**Done when:** real, readable stack traces show in the UI.
+
+## Phase 4: Replay + alerts (weeks 8–9)
+
+- [ ] SDK records with rrweb; chunked, compressed upload to object storage
+- [ ] `replays` table linked to events
+- [ ] Replay player on the issue page (rrweb-player)
+- [ ] Alert rules: new issue, regression, spike
+- [ ] Channels: email (Mailpit locally), Slack, generic webhook
+
+**Done when:** I can watch the replay of a real crash.
+
+## Phase 5: SaaS + launch (weeks 10–11)
+
+- [ ] Stripe plans, checkout, subscription webhooks
+- [ ] Quotas enforced in ingest from the org's plan
+- [ ] Monthly partitions for `events`, retention cleanup job
+- [ ] GitHub Actions CI (typecheck, tests, build)
+- [ ] Deploy (Railway or Fly.io) with a public live demo
+- [ ] Publish `sdk-browser` to npm
+
+**Done when:** the live demo is online and the SDK is on npm.
+
+---
+
+## Open decisions
+
+Record the answer and the reason here when each one is made.
+
+| # | Question | Notes | Decision |
+| --- | --- | --- | --- |
+| 1 | Restructure into the monorepo now, or start flat and split later? | Plan says pnpm + Turborepo. pnpm is not installed on this machine yet. | **Now, with pnpm + Turborepo** (2026-11-27). New work lands in its final place from phase 1. Folders are created only when their phase starts (phase 1: `apps/api`, `apps/dashboard`, `packages/shared`, `packages/db`); `packages/ui` is deferred until a second app needs shared components. |
+| 2 | Keep running TypeScript directly with Node 24 type stripping, or add a build step (tsx / tsup)? | Current repo has no server build step. | |
+| 3 | Sessions or JWT for dashboard auth? | Sessions (cookie + Redis store) are simpler and safer for a first-party dashboard. | |
+| 4 | Prisma as the ORM? | The plan says yes; the current CLAUDE.md says ask before choosing. | |
+| 5 | What happens to the sample `posts` route and `public/` pages? | Likely delete once the api app exists. | **Delete during the move** (2026-11-27). Not part of Crashlens; `GET /api/health` becomes the first real endpoint. |
+| 6 | Final product name? | "Crashlens" is a placeholder. | |
+| 7 | Deploy target: Railway or Fly.io? | Portfolio already runs on Railway. | |
