@@ -5,7 +5,7 @@ a starting estimate. Each phase ends with something demoable: the **done-when** 
 
 Tick boxes as work lands. Full design: [PROJECT_PLAN.md](PROJECT_PLAN.md).
 
-**Current phase:** 0 → 1. Monorepo move done (2026-11-27); open decisions #3 and #4 still block parts of phase 1.
+**Current phase:** 0 → 1. Monorepo move done (2026-11-27); decisions #3 (sessions) and #4 (Prisma) made; phase 1 in progress.
 
 ---
 
@@ -15,7 +15,7 @@ The folder holds a small Express 5 + React 19 + Vite app (flat npm layout, a sam
 logger / notFound / error middleware, no database). It becomes Crashlens.
 
 - [x] Project plan and roadmap written (`docs/`)
-- [ ] Decide the open questions below that block Phase 1
+- [x] Decide the open questions below that block Phase 1
 - [x] Move to the monorepo layout (pnpm + Turborepo; `apps/api` + `apps/dashboard`, samples deleted)
 
 ## Phase 1: Foundation (weeks 1–2)
@@ -23,9 +23,9 @@ logger / notFound / error middleware, no database). It becomes Crashlens.
 Monorepo, Docker Compose, Prisma schema. Auth, orgs, roles, projects, API keys.
 
 - [x] pnpm workspaces + Turborepo, shared `tsconfig` (done with the phase 0 move)
-- [ ] `docker-compose.yml`: Postgres, Redis, MinIO, Mailpit
-- [ ] `packages/db`: Prisma schema for the ten core tables, first migration, seed data
-- [ ] `packages/shared`: first zod schemas (user, org, project)
+- [x] `docker-compose.yml`: Postgres, Redis, Mailpit (object storage moved to phase 3; the `minio/minio` image is no longer on Docker Hub)
+- [x] `packages/db`: Prisma schema for the ten core tables, first migration, seed data (Prisma 7.10.1, pg adapter)
+- [x] `packages/shared`: first zod schemas (user, org, project)
 - [ ] `apps/api`: sign up / log in / log out, current-user endpoint
 - [ ] Organizations + memberships with roles (owner, admin, member), RBAC middleware
 - [ ] Projects with a generated `public_key` (API key)
@@ -54,6 +54,7 @@ Fingerprinting, issue list and detail page. Source map upload, readable stack tr
 
 - [ ] Fingerprint from top frames + error type; upsert `issues`, bump counts / `last_seen`
 - [ ] Idempotent processing and retries in the worker
+- [ ] Add S3-compatible object storage to `docker-compose.yml` (pick an image that is still published)
 - [ ] Releases + source map upload endpoint (stored in MinIO)
 - [ ] Symbolication: minified frames → original file, line, function
 - [ ] API: paginated, filterable issue list; issue detail with recent events
@@ -94,8 +95,8 @@ Record the answer and the reason here when each one is made.
 | --- | --- | --- | --- |
 | 1 | Restructure into the monorepo now, or start flat and split later? | Plan says pnpm + Turborepo. pnpm is not installed on this machine yet. | **Now, with pnpm + Turborepo** (2026-11-27). New work lands in its final place from phase 1. Folders are created only when their phase starts (phase 1: `apps/api`, `apps/dashboard`, `packages/shared`, `packages/db`); `packages/ui` is deferred until a second app needs shared components. |
 | 2 | Keep running TypeScript directly with Node 24 type stripping, or add a build step (tsx / tsup)? | Current repo has no server build step. | **Keep running `.ts` directly** (2026-11-27). Simpler for the apps; only `sdk-browser` gets a tsup build because it is published to npm. |
-| 3 | Sessions or JWT for dashboard auth? | Sessions (cookie + Redis store) are simpler and safer for a first-party dashboard. | |
-| 4 | Prisma as the ORM? | The plan says yes; the current CLAUDE.md says ask before choosing. | |
+| 3 | Sessions or JWT for dashboard auth? | Sessions (cookie + Redis store) are simpler and safer for a first-party dashboard. | **Sessions** (2026-11-29). One first-party dashboard, Redis is in the stack anyway, and logout or role changes take effect instantly. JWT can't be revoked without rebuilding server state. The SDK uses the project key, not user auth. |
+| 4 | Prisma as the ORM? | The plan says yes; the current CLAUDE.md says ask before choosing. | **Prisma** (2026-11-27). One schema file shared by api and worker, generated types, built-in migrations. Lives in `packages/db`. |
 | 5 | What happens to the sample `posts` route and `public/` pages? | Likely delete once the api app exists. | **Delete during the move** (2026-11-27). Not part of Crashlens; `GET /api/health` becomes the first real endpoint. |
 | 6 | Final product name? | "Crashlens" is a placeholder. | |
 | 7 | Deploy target: Railway or Fly.io? | Portfolio already runs on Railway. | |

@@ -1,4 +1,3 @@
-// Builds the Express app without starting it, so tests (Supertest) can import it directly.
 import express from "express";
 import health from "./routes/health.ts";
 import logger from "./middleware/logger.ts";

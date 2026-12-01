@@ -1,0 +1,172 @@
+generator client {
+  provider            = "prisma-client"
+  output              = "../src/generated/prisma"
+  moduleFormat        = "esm"
+  importFileExtension = "ts"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum Role {
+  owner
+  admin
+  member
+}
+
+model User {
+  id           String       @id @default(uuid(7)) @db.Uuid
+  email        String       @unique
+  name         String?
+  passwordHash String?      @map("password_hash")
+  googleId     String?      @unique @map("google_id")
+  createdAt    DateTime     @default(now()) @map("created_at")
+  updatedAt    DateTime     @updatedAt @map("updated_at")
+  memberships  Membership[]
+
+  @@map("users")
+}
+
+model Organization {
+  id               String       @id @default(uuid(7)) @db.Uuid
+  name             String
+  plan             String       @default("free")
+  stripeCustomerId String?      @unique @map("stripe_customer_id")
+  createdAt        DateTime     @default(now()) @map("created_at")
+  memberships      Membership[]
+  projects         Project[]
+
+  @@map("organizations")
+}
+
+model Membership {
+  id        String       @id @default(uuid(7)) @db.Uuid
+  userId    String       @map("user_id") @db.Uuid
+  orgId     String       @map("org_id") @db.Uuid
+  role      Role         @default(member)
+  createdAt DateTime     @default(now()) @map("created_at")
+  user      User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+  org       Organization @relation(fields: [orgId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, orgId])
+  @@index([orgId])
+  @@map("memberships")
+}
+
+model Project {
+  id         String       @id @default(uuid(7)) @db.Uuid
+  orgId      String       @map("org_id") @db.Uuid
+  name       String
+  platform   String       @default("javascript")
+  publicKey  String       @unique @map("public_key")
+  createdAt  DateTime     @default(now()) @map("created_at")
+  org        Organization @relation(fields: [orgId], references: [id], onDelete: Cascade)
+  releases   Release[]
+  issues     Issue[]
+  replays    Replay[]
+  alertRules AlertRule[]
+
+  @@index([orgId])
+  @@map("projects")
+}
+
+model Release {
+  id         String      @id @default(uuid(7)) @db.Uuid
+  projectId  String      @map("project_id") @db.Uuid
+  version    String
+  createdAt  DateTime    @default(now()) @map("created_at")
+  project    Project     @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  sourceMaps SourceMap[]
+
+  @@unique([projectId, version])
+  @@map("releases")
+}
+
+model SourceMap {
+  id         String   @id @default(uuid(7)) @db.Uuid
+  releaseId  String   @map("release_id") @db.Uuid
+  fileName   String   @map("file_name")
+  storageKey String   @map("storage_key")
+  createdAt  DateTime @default(now()) @map("created_at")
+  release    Release  @relation(fields: [releaseId], references: [id], onDelete: Cascade)
+
+  @@unique([releaseId, fileName])
+  @@map("source_maps")
+}
+
+enum IssueStatus {
+  unresolved
+  resolved
+  ignored
+}
+
+model Issue {
+  id          String      @id @default(uuid(7)) @db.Uuid
+  projectId   String      @map("project_id") @db.Uuid
+  fingerprint String
+  title       String
+  status      IssueStatus @default(unresolved)
+  firstSeen   DateTime    @default(now()) @map("first_seen")
+  lastSeen    DateTime    @default(now()) @map("last_seen")
+  eventCount  Int         @default(0) @map("event_count")
+  project     Project     @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  events      Event[]
+
+  @@unique([projectId, fingerprint])
+  @@index([projectId, lastSeen])
+  @@map("issues")
+}
+
+model Event {
+  id        String   @id @default(uuid(7)) @db.Uuid
+  issueId   String   @map("issue_id") @db.Uuid
+  timestamp DateTime
+  stack     Json
+  context   Json
+  replayId  String?  @map("replay_id") @db.Uuid
+  issue     Issue    @relation(fields: [issueId], references: [id], onDelete: Cascade)
+  replay    Replay?  @relation(fields: [replayId], references: [id], onDelete: SetNull)
+
+  @@index([issueId, timestamp])
+  @@map("events")
+}
+
+model Replay {
+  id         String   @id @default(uuid(7)) @db.Uuid
+  projectId  String   @map("project_id") @db.Uuid
+  sessionId  String   @map("session_id")
+  duration   Int
+  chunkKeys  String[] @map("chunk_keys")
+  createdAt  DateTime @default(now()) @map("created_at")
+  project    Project  @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  events     Event[]
+
+  @@index([projectId, sessionId])
+  @@map("replays")
+}
+
+enum AlertCondition {
+  new_issue
+  regression
+  spike
+}
+
+enum AlertChannel {
+  email
+  slack
+  webhook
+}
+
+model AlertRule {
+  id        String         @id @default(uuid(7)) @db.Uuid
+  projectId String         @map("project_id") @db.Uuid
+  condition AlertCondition
+  channel   AlertChannel
+  target    String
+  createdAt DateTime       @default(now()) @map("created_at")
+  project   Project        @relation(fields: [projectId], references: [id], onDelete: Cascade)
+
+  @@index([projectId])
+  @@map("alert_rules")
+}

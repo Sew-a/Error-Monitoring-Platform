@@ -1,5 +1,4 @@
 {
-  // Node 24 runs these .ts files directly (type stripping), so only erasable syntax is allowed.
   "extends": "../../tsconfig.base.json",
   "compilerOptions": {
     "target": "ES2023",

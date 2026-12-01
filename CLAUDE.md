@@ -37,11 +37,11 @@ function names. Prefer small steps Sev can follow over large drops of code.
 | Monorepo | pnpm 12 workspaces + Turborepo 2                         |
 | Frontend | React 19 + TypeScript, bundled with Vite (`apps/dashboard`) |
 | Backend  | Node.js 24 + Express 5, ESM, TypeScript run directly (`apps/api`) |
-| Database | PostgreSQL (planned, not integrated yet)                 |
+| Database | PostgreSQL 18 (Docker) + Prisma 7 (`packages/db`)        |
 
 Planned additions from the project plan (each still needs Sev's OK before installing): Prisma,
 Redis + BullMQ, MinIO, zod, Pino, TanStack Query + Router, Tailwind, Recharts, rrweb, tsup,
-Vitest, Supertest, Playwright, Stripe. Docker is installed.
+Vitest, Supertest, Playwright, Stripe. Docker is installed; local services run from `docker-compose.yml`.
 
 ## Project layout (current)
 
@@ -52,7 +52,8 @@ package.json          root: turbo scripts only (dev, build, typecheck)
 pnpm-workspace.yaml   workspace folders; allowBuilds lists packages allowed to run install scripts
 turbo.json            task pipeline (dev is persistent and uncached)
 tsconfig.base.json    shared strict compiler options; every app's tsconfig extends it
-.env / .env.example   PORT etc.; apps/api loads ../../.env
+docker-compose.yml    local services: Postgres :5432, Redis :6379, Mailpit :1025/:8025
+.env / .env.example   PORT, DATABASE_URL, REDIS_URL, SMTP_*; apps/api loads ../../.env
 apps/
   api/                backend (Express), package @crashlens/api
     src/server.ts     only calls app.listen()
@@ -63,6 +64,14 @@ apps/
   dashboard/          frontend (React + Vite), package @crashlens/dashboard
     index.html, vite.config.ts (port 3000, proxies /api -> http://localhost:8000)
     src/main.tsx, src/App.tsx
+packages/
+  db/                 Prisma 7, package @crashlens/db: `import { prisma } from "@crashlens/db"`
+    prisma.config.ts  CLI config: schema/migrations paths, DATABASE_URL from root .env
+    prisma/schema.prisma  the ten core tables (camelCase in code, snake_case in Postgres)
+    prisma/seed.ts    dev data: one user, org (owner membership) and project
+    src/index.ts      creates the PrismaClient with the pg adapter; re-exports generated types
+    src/generated/    output of `prisma generate` (gitignored; regenerate after schema edits)
+  shared/             zod 4 schemas + inferred types, package @crashlens/shared (src/index.ts)
 docs/                 PROJECT_PLAN.md, ROADMAP.md
 ```
 
@@ -71,10 +80,16 @@ docs/                 PROJECT_PLAN.md, ROADMAP.md
 Run from the repo root.
 
 ```
+docker compose up -d              # start Postgres, Redis, Mailpit (Docker Desktop must be running)
+docker compose down               # stop them (add -v to also delete their data)
 pnpm dev                          # both apps via turbo (api :8000 with --watch, dashboard :3000)
 pnpm typecheck                    # tsc in every workspace
 pnpm build                        # build every workspace (dashboard -> apps/dashboard/dist)
 pnpm --filter @crashlens/api dev  # run one app only
+pnpm --filter @crashlens/db db:generate   # regenerate the Prisma client after editing the schema
+pnpm --filter @crashlens/db db:migrate    # create + apply a migration from schema changes
+pnpm --filter @crashlens/db db:seed       # fill the database with dev data (prisma/seed.ts)
+pnpm --filter @crashlens/db db:studio     # browse the data in the browser
 pnpm --filter <pkg> add <dep>     # add a dependency to one workspace (ask Sev first)
 ```
 
@@ -101,5 +116,5 @@ If port 3000 is taken (Sev's portfolio often runs there), Vite moves to 3001.
 - Replay chunks and source maps go to object storage; Postgres stores only their keys.
 - Every query in api is scoped to the caller's organization (multi-tenant).
 
-### Database (planned)
-- PostgreSQL. The plan picks Prisma, but confirm with Sev before adding it (open decision #4).
+### Database
+- PostgreSQL with Prisma (decision #4). The schema lives in `packages/db`; installing the packages still needs Sev's OK at that step.

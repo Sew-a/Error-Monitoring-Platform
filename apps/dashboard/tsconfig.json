@@ -1,5 +1,4 @@
 {
-  // Vite does the bundling; tsc only type checks.
   "extends": "../../tsconfig.base.json",
   "compilerOptions": {
     "target": "ES2022",
