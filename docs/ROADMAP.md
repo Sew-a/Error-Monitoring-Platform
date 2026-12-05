@@ -26,7 +26,7 @@ Monorepo, Docker Compose, Prisma schema. Auth, orgs, roles, projects, API keys.
 - [x] `docker-compose.yml`: Postgres, Redis, Mailpit (object storage moved to phase 3; the `minio/minio` image is no longer on Docker Hub)
 - [x] `packages/db`: Prisma schema for the ten core tables, first migration, seed data (Prisma 7.10.1, pg adapter)
 - [x] `packages/shared`: first zod schemas (user, org, project)
-- [ ] `apps/api`: sign up / log in / log out, current-user endpoint
+- [x] `apps/api`: sign up / log in / log out, current-user endpoint
 - [ ] Organizations + memberships with roles (owner, admin, member), RBAC middleware
 - [ ] Projects with a generated `public_key` (API key)
 - [ ] `apps/dashboard`: login page, org + project creation, show the key

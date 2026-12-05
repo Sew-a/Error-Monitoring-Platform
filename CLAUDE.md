@@ -9,7 +9,7 @@ multi-tenant SaaS and a data-heavy React dashboard. Local project.
 - Phases, checklists, current phase and open decisions: `docs/ROADMAP.md`
 
 **Status:** phase 0 done. The repo is now a pnpm + Turborepo monorepo with two apps:
-`apps/dashboard` (frontend) and `apps/api` (backend, only `GET /api/health` so far). Folders are
+`apps/dashboard` (frontend) and `apps/api` (backend: health check and session auth so far). Folders are
 created only when their phase starts (ROADMAP #1): `packages/shared` and `packages/db` arrive with
 their phase 1 tasks; `apps/ingest`, `apps/worker`, `packages/sdk-browser` and `demo-app/` in
 phase 2. `packages/ui` is deferred until a second app needs shared components.
@@ -53,14 +53,15 @@ pnpm-workspace.yaml   workspace folders; allowBuilds lists packages allowed to r
 turbo.json            task pipeline (dev is persistent and uncached)
 tsconfig.base.json    shared strict compiler options; every app's tsconfig extends it
 docker-compose.yml    local services: Postgres :5432, Redis :6379, Mailpit :1025/:8025
-.env / .env.example   PORT, DATABASE_URL, REDIS_URL, SMTP_*; apps/api loads ../../.env
+.env / .env.example   PORT, DATABASE_URL, SESSION_SECRET, REDIS_URL, SMTP_*; apps/api loads ../../.env
 apps/
   api/                backend (Express), package @crashlens/api
-    src/server.ts     only calls app.listen()
+    src/server.ts     connects Redis, then calls app.listen()
     src/app.ts        builds the Express app (separate so tests can import it)
-    src/routes/       thin routers: URL -> controller (health.ts)
-    src/controllers/  request handlers (healthController.ts)
-    src/middleware/   logger.ts, notFound.ts, errorHandler.ts, httpError.ts (HttpError type)
+    src/routes/       thin routers: URL -> controller (health.ts, auth.ts)
+    src/controllers/  request handlers (healthController.ts, authController.ts)
+    src/middleware/   logger.ts, notFound.ts, errorHandler.ts, session.ts (Redis sessions), requireAuth.ts, httpError.ts (HttpError type and httpError() helper)
+    src/lib/          shared setup and helpers (redis.ts: the one Redis client; password.ts, startSession.ts, endSession.ts)
   dashboard/          frontend (React + Vite), package @crashlens/dashboard
     index.html, vite.config.ts (port 3000, proxies /api -> http://localhost:8000)
     src/main.tsx, src/App.tsx
@@ -99,7 +100,7 @@ If port 3000 is taken (Sev's portfolio often runs there), Vite moves to 3001.
 
 ### Backend
 - Routes stay thin: `router.get("/", getHealth)`. Logic goes in `controllers/<resource>Controller.ts`.
-- Errors: create an `HttpError` (`middleware/httpError.ts`), set `error.status`, and call `next(error)`. `errorHandler.ts` sends `{ msg }` with that status; 5xx responses hide the message and log the stack.
+- Errors: call `next(httpError(status, message))` (`middleware/httpError.ts`). `errorHandler.ts` sends `{ msg }` with that status; 5xx responses hide the message and log the stack.
 - **TypeScript on Node (ROADMAP #2):** Node 24 runs `.ts` files directly (type stripping), and there is no build step for the apps. Only `packages/sdk-browser` will get one (tsup), because it is published. This means:
   - Relative imports use the real file extension: `import x from "./logger.ts"`.
   - Only use syntax that can be erased: no `enum`, no `namespace`, no constructor parameter properties. Use union types or `as const` objects instead. `erasableSyntaxOnly` in tsconfig enforces this.
