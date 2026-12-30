@@ -1,5 +1,10 @@
 {
   "name": "crashlens",
+  "description": "Self-hostable error monitoring for frontend teams",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Sew-a/Error-Monitoring-Platform.git"
+  },
   "private": true,
   "type": "module",
   "author": "Sevak Avetisyan",

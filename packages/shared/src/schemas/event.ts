@@ -48,5 +48,4 @@ export const queuedEventSchema = z.object({
 
 export type Breadcrumb = z.infer<typeof breadcrumbSchema>;
 export type CrashEvent = z.infer<typeof eventSchema>;
-export type EventBatch = z.infer<typeof eventBatchSchema>;
 export type QueuedEvent = z.infer<typeof queuedEventSchema>;

@@ -19,6 +19,3 @@ export const changeRoleSchema = z.object({
 });
 
 export type Role = z.infer<typeof roleSchema>;
-export type CreateOrganizationInput = z.infer<typeof createOrganizationSchema>;
-export type AddMemberInput = z.infer<typeof addMemberSchema>;
-export type ChangeRoleInput = z.infer<typeof changeRoleSchema>;

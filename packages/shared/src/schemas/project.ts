@@ -9,4 +9,3 @@ export const createProjectSchema = z.object({
 });
 
 export type Platform = z.infer<typeof platformSchema>;
-export type CreateProjectInput = z.infer<typeof createProjectSchema>;

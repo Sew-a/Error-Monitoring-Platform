@@ -80,7 +80,7 @@ Sev approved the daily builder starting this phase (2026-12-31); packages still 
 - [ ] Stripe plans, checkout, subscription webhooks
 - [ ] Quotas enforced in ingest from the org's plan
 - [ ] Monthly partitions for `events`, retention cleanup job
-- [ ] GitHub Actions CI (typecheck, tests, build)
+- [x] GitHub Actions CI (typecheck, tests, build) (added early, 2026-12-31)
 - [ ] Deploy (Railway or Fly.io) with a public live demo
 - [ ] Publish `sdk-browser` to npm
 
