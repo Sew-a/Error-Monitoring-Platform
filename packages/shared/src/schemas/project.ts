@@ -1,9 +1,10 @@
 import { z } from "zod";
+import { nameSchema } from "./user.ts";
 
 export const platformSchema = z.enum(["javascript", "react"]);
 
 export const createProjectSchema = z.object({
-  name: z.string().trim().min(1).max(100),
+  name: nameSchema,
   platform: platformSchema.default("javascript"),
 });
 

@@ -5,7 +5,7 @@ a starting estimate. Each phase ends with something demoable: the **done-when** 
 
 Tick boxes as work lands. Full design: [PROJECT_PLAN.md](PROJECT_PLAN.md).
 
-**Current phase:** 0 → 1. Monorepo move done (2026-11-27); decisions #3 (sessions) and #4 (Prisma) made; phase 1 in progress.
+**Current phase:** 3. Phases 1 and 2 are done and checked on the Docker services (2026-12-30).
 
 ---
 
@@ -27,9 +27,9 @@ Monorepo, Docker Compose, Prisma schema. Auth, orgs, roles, projects, API keys.
 - [x] `packages/db`: Prisma schema for the ten core tables, first migration, seed data (Prisma 7.10.1, pg adapter)
 - [x] `packages/shared`: first zod schemas (user, org, project)
 - [x] `apps/api`: sign up / log in / log out, current-user endpoint
-- [ ] Organizations + memberships with roles (owner, admin, member), RBAC middleware
-- [ ] Projects with a generated `public_key` (API key)
-- [ ] `apps/dashboard`: login page, org + project creation, show the key
+- [x] Organizations + memberships with roles (owner, admin, member), RBAC middleware (run on Docker Postgres 18 and Redis, including the two-owners race, 2026-12-30)
+- [x] Projects with a generated `public_key` (API key) (run on the Docker services 2026-12-30)
+- [x] `apps/dashboard`: login page, org + project creation, show the key (tried in the browser on the Docker services 2026-12-30)
 
 **Done when:** I can log in, create a project, and get a key.
 
@@ -37,20 +37,21 @@ Monorepo, Docker Compose, Prisma schema. Auth, orgs, roles, projects, API keys.
 
 SDK catches errors; ingest, queue and worker. Demo app sends real crashes.
 
-- [ ] `packages/sdk-browser`: `init({ key, release })`, `window.onerror`, `unhandledrejection`
-- [ ] Breadcrumbs (clicks, fetch/XHR, console) and browser context
-- [ ] Batching + sending (fetch, `navigator.sendBeacon` on page unload)
-- [ ] `packages/shared`: event schema shared by SDK, ingest and worker
-- [ ] `apps/ingest`: validate key, check quota, push to Redis Stream, return `202`
-- [ ] Rate limiting per project key
-- [ ] `apps/worker`: consume the queue, store raw events in Postgres
-- [ ] `demo-app/`: a deliberately buggy React app wired to the SDK
+- [x] `packages/sdk-browser`: `init({ key, release })`, `window` `error` and `unhandledrejection` listeners
+- [x] Breadcrumbs (clicks, fetch/XHR, console) and browser context
+- [x] Batching + sending (fetch, `navigator.sendBeacon` on page unload)
+- [x] `packages/shared`: event schema shared by SDK, ingest and worker
+- [x] `apps/ingest`: validate key, check quota, push to Redis Stream, return `202`
+- [x] Rate limiting per project key
+- [x] `apps/worker`: consume the queue, store raw events in Postgres
+- [x] `demo-app/`: a deliberately buggy React app wired to the SDK
 
 **Done when:** a demo crash lands in the database.
 
 ## Phase 3: Issues dashboard (weeks 5–7) ⭐ first usable product
 
 Fingerprinting, issue list and detail page. Source map upload, readable stack traces.
+Sev approved the daily builder starting this phase (2026-12-31); packages still need an OK first.
 
 - [ ] Fingerprint from top frames + error type; upsert `issues`, bump counts / `last_seen`
 - [ ] Idempotent processing and retries in the worker
@@ -100,3 +101,8 @@ Record the answer and the reason here when each one is made.
 | 5 | What happens to the sample `posts` route and `public/` pages? | Likely delete once the api app exists. | **Delete during the move** (2026-11-27). Not part of Crashlens; `GET /api/health` becomes the first real endpoint. |
 | 6 | Final product name? | "Crashlens" is a placeholder. | |
 | 7 | Deploy target: Railway or Fly.io? | Portfolio already runs on Railway. | |
+| 8 | Libraries for the first dashboard screens? | React Router or TanStack, TanStack Query and Tailwind are in the plan. | **Plain React and CSS** (2026-12-28). No new packages for login and project screens; revisit for the phase 3 issue list. |
+| 9 | Queue between ingest and worker? | Plan names Redis Streams and BullMQ. | **Redis Streams** (2026-12-30). No new package, and consumer groups and acknowledgements stay visible. BullMQ can still be added for alert jobs. |
+| 10 | Where does a raw crash go before grouping exists? | `events.issue_id` was required. | **Optional `issue_id` plus `project_id`** (2026-12-30). Phase 3 fills in the issue. |
+| 11 | Ingest limits until plans exist? | | **600 events a minute per project, 10,000 a month per organization on `free`** (2026-12-30). Constants in `apps/ingest/src/lib/limits.ts`; phase 5 ties them to real plans. |
+| 12 | Should the SDK capture console messages by default? | They can contain personal data. | **On by default for now** (2026-12-31). Revisit before publishing the SDK. |

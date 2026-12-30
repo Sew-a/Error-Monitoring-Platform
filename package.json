@@ -8,9 +8,11 @@
   "scripts": {
     "dev": "turbo run dev",
     "build": "turbo run build",
-    "typecheck": "turbo run typecheck"
+    "typecheck": "turbo run typecheck",
+    "test": "turbo run test"
   },
   "devDependencies": {
+    "prettier": "^3.10.3",
     "turbo": "^2.11.13",
     "typescript": "^5.9.3"
   }

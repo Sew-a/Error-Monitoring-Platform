@@ -53,7 +53,7 @@ export const logIn = async (req: Request, res: Response, next: NextFunction) => 
 
   const passwordMatches = await verifyPassword(password, user?.passwordHash ?? dummyHash);
 
-  if (!user || !passwordMatches) return next(httpError(401, "Invalid email or password"));
+  if (!user?.passwordHash || !passwordMatches) return next(httpError(401, "Invalid email or password"));
 
   await startSession(req, user.id);
 

@@ -65,6 +65,7 @@ model Project {
   org        Organization @relation(fields: [orgId], references: [id], onDelete: Cascade)
   releases   Release[]
   issues     Issue[]
+  events     Event[]
   replays    Replay[]
   alertRules AlertRule[]
 
@@ -121,15 +122,18 @@ model Issue {
 
 model Event {
   id        String   @id @default(uuid(7)) @db.Uuid
-  issueId   String   @map("issue_id") @db.Uuid
+  projectId String   @map("project_id") @db.Uuid
+  issueId   String?  @map("issue_id") @db.Uuid
   timestamp DateTime
   stack     Json
   context   Json
   replayId  String?  @map("replay_id") @db.Uuid
-  issue     Issue    @relation(fields: [issueId], references: [id], onDelete: Cascade)
+  project   Project  @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  issue     Issue?   @relation(fields: [issueId], references: [id], onDelete: Cascade)
   replay    Replay?  @relation(fields: [replayId], references: [id], onDelete: SetNull)
 
   @@index([issueId, timestamp])
+  @@index([projectId, timestamp])
   @@map("events")
 }
 

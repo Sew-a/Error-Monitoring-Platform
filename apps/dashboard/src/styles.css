@@ -1,0 +1,246 @@
+:root {
+  --paper: #f2f4f7;
+  --surface: #ffffff;
+  --ink: #16213a;
+  --muted: #56627a;
+  --line: #ccd3df;
+  --action: #2748c9;
+  --alarm: #b01f55;
+  --key: #ffd84d;
+  --display: "Bahnschrift", "DIN Alternate", "Roboto Condensed", system-ui, sans-serif;
+  --mono: "Cascadia Code", "SF Mono", Consolas, monospace;
+  color: var(--ink);
+  background: var(--paper);
+  font: 16px/1.5 "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+}
+
+h1,
+h2,
+.brand {
+  font-family: var(--display);
+  font-weight: 600;
+  line-height: 1.2;
+  overflow-wrap: anywhere;
+}
+
+h1 {
+  font-size: 2rem;
+  margin: 0 0 0.5rem;
+}
+
+h2 {
+  font-size: 1.25rem;
+  margin: 0;
+}
+
+.brand {
+  font-size: 1.25rem;
+  margin: 0;
+}
+
+.muted {
+  color: var(--muted);
+}
+
+.error {
+  color: var(--alarm);
+  margin: 0;
+}
+
+.narrow {
+  max-width: 26rem;
+  margin: 0 auto;
+  padding: 4rem 1.25rem;
+}
+
+.narrow .brand {
+  margin-bottom: 2.5rem;
+}
+
+.banner {
+  padding: 1rem 1.5rem;
+}
+
+form {
+  display: grid;
+  gap: 1rem;
+  margin: 1.5rem 0;
+}
+
+label {
+  display: grid;
+  gap: 0.25rem;
+  font-weight: 600;
+}
+
+label span {
+  font-weight: 400;
+}
+
+input,
+select,
+button {
+  font: inherit;
+  color: inherit;
+  border-radius: 6px;
+  min-height: 2.75rem;
+}
+
+input,
+select {
+  width: 100%;
+  padding: 0 0.75rem;
+  background: var(--surface);
+  border: 1px solid var(--muted);
+}
+
+button {
+  padding: 0 1rem;
+  border: 1px solid var(--action);
+  background: var(--action);
+  color: #fff;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+button:disabled {
+  opacity: 0.6;
+  cursor: progress;
+}
+
+button.quiet {
+  background: none;
+  border-color: transparent;
+  color: var(--action);
+  padding: 0;
+  text-decoration: underline;
+}
+
+:focus-visible {
+  outline: 3px solid var(--action);
+  outline-offset: 2px;
+}
+
+header {
+  display: flex;
+  align-items: center;
+  gap: 1.25rem;
+  padding: 0.5rem 1.5rem;
+  background: var(--surface);
+  border-bottom: 1px solid var(--line);
+}
+
+header .brand {
+  margin-right: auto;
+}
+
+.workspace {
+  display: grid;
+  grid-template-columns: 15rem minmax(0, 1fr);
+  gap: 2.5rem;
+  max-width: 68rem;
+  padding: 2rem 1.5rem;
+}
+
+ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+nav button {
+  width: 100%;
+  text-align: left;
+  background: none;
+  border-color: transparent;
+  color: var(--ink);
+  font-weight: 400;
+  overflow-wrap: anywhere;
+}
+
+nav button[aria-current="page"] {
+  background: var(--surface);
+  border-color: var(--line);
+  font-weight: 600;
+}
+
+details {
+  margin-top: 1rem;
+  padding: 0 1rem;
+}
+
+summary {
+  cursor: pointer;
+  color: var(--action);
+}
+
+nav form button {
+  background: var(--action);
+  border-color: var(--action);
+  color: #fff;
+  text-align: center;
+  font-weight: 600;
+}
+
+.projects {
+  margin: 1.5rem 0 2.5rem;
+  border-top: 1px solid var(--line);
+}
+
+.projects li {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: baseline;
+  gap: 0.75rem;
+  padding: 1.25rem 0;
+  border-bottom: 1px solid var(--line);
+}
+
+.key {
+  grid-column: 1 / -1;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 0.75rem 0.75rem 0.75rem 1rem;
+  background: var(--ink);
+  border-radius: 6px;
+}
+
+.key code {
+  font-family: var(--mono);
+  font-size: 1.05rem;
+  color: var(--key);
+  overflow-wrap: anywhere;
+  user-select: all;
+}
+
+.key button {
+  background: var(--surface);
+  border-color: var(--surface);
+  color: var(--ink);
+}
+
+.create {
+  max-width: 26rem;
+}
+
+nav .create {
+  margin: 0.75rem 0;
+}
+
+@media (max-width: 44rem) {
+  .workspace {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1.5rem;
+  }
+}

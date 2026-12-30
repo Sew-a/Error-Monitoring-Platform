@@ -21,7 +21,7 @@ try {
         projects: {
           create: {
             name: "Demo App",
-            publicKey: "cl_" + randomBytes(16).toString("hex"),
+            publicKey: "pk_" + randomBytes(16).toString("hex"),
           },
         },
       },

@@ -1,6 +1,7 @@
 packages:
   - "apps/*"
   - "packages/*"
+  - "demo-app"
 allowBuilds:
   esbuild: true
   "@prisma/engines": true

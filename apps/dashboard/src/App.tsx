@@ -1,23 +1,43 @@
-import { useEffect, useState } from "react";
-
-type Health = { status: string };
+import { useCallback, useEffect, useState } from "react";
+import { ApiError, errorMessage, onSignedOut, request } from "./api.ts";
+import type { User } from "./api.ts";
+import AuthScreen from "./AuthScreen.tsx";
+import Workspace from "./Workspace.tsx";
 
 function App() {
-  const [apiStatus, setApiStatus] = useState("checking…");
+  const [user, setUser] = useState<User | null>();
+  const [error, setError] = useState("");
 
-  useEffect(() => {
-    fetch("/api/health")
-      .then((res) => res.json() as Promise<Health>)
-      .then((data) => setApiStatus(data.status))
-      .catch(() => setApiStatus("unreachable"));
+  const loadUser = useCallback(() => {
+    setError("");
+    request<User>("/auth/me")
+      .then(setUser)
+      .catch((err) => {
+        if (err instanceof ApiError && err.status === 401) return setUser(null);
+        setError(errorMessage(err));
+      });
   }, []);
 
-  return (
-    <main>
-      <h1>Crashlens</h1>
-      <p>API: {apiStatus}</p>
-    </main>
-  );
+  useEffect(() => {
+    onSignedOut(() => setUser(null));
+    loadUser();
+  }, [loadUser]);
+
+  if (error) {
+    return (
+      <main className="narrow">
+        <p className="error" role="alert">
+          {error}
+        </p>
+        <button onClick={loadUser}>Try again</button>
+      </main>
+    );
+  }
+
+  if (user === undefined) return <p className="narrow muted">Loading…</p>;
+  if (user === null) return <AuthScreen onSignedIn={setUser} />;
+
+  return <Workspace user={user} onLoggedOut={() => setUser(null)} />;
 }
 
 export default App;

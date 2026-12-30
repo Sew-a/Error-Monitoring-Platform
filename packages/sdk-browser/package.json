@@ -1,0 +1,32 @@
+{
+  "name": "@crashlens/sdk-browser",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "publishConfig": {
+    "exports": {
+      ".": {
+        "types": "./dist/index.d.ts",
+        "import": "./dist/index.js",
+        "require": "./dist/index.cjs"
+      }
+    }
+  },
+  "files": [
+    "dist"
+  ],
+  "scripts": {
+    "build": "tsup",
+    "typecheck": "tsc",
+    "test": "node --test"
+  },
+  "devDependencies": {
+    "@crashlens/shared": "workspace:*",
+    "@types/node": "^24.19.4",
+    "tsup": "^9.0.0",
+    "typescript": "^5.9.3"
+  }
+}
